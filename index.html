@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student Marketplace</title>
+<meta name="claude:search" content="Student Marketplace is a mobile-style app where university students browse, search and filter second-hand items, view seller ratings and message sellers. It has a welcome screen, home, filters, loading, results, empty, product, seller, chat, error and success screens. Styled in a calm campus blue. Similar to a campus classifieds or second-hand marketplace app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2457e6;--blue-d:#1b43b8;--ink:#101828;--muted:#5b6578;--bg:#f5f8ff;--card:#fff;--tint:#eaf0ff;--line:#d5deef;--red:#c6281c;--red-bg:#fdeceb;--green:#12713a;--green-bg:#e6f6ec;--star:#f5b301;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#6d95ff;--blue-d:#9ab5ff;--ink:#eef2fb;--muted:#a3adc2;--bg:#0f1420;--card:#171e2e;--tint:#1d2a4a;--line:#2b3650;--red:#ff8f86;--red-bg:#3a1b1a;--green:#6ddc97;--green-bg:#16301f;color-scheme:dark}}
+:root[data-theme="dark"]{--blue:#6d95ff;--blue-d:#9ab5ff;--ink:#eef2fb;--muted:#a3adc2;--bg:#0f1420;--card:#171e2e;--tint:#1d2a4a;--line:#2b3650;--red:#ff8f86;--red-bg:#3a1b1a;--green:#6ddc97;--green-bg:#16301f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;min-height:100%;background:var(--tint);color:var(--ink);font:400 15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#shell{max-width:430px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative}
+.status{display:none}
+#app{padding:18px 20px 96px}
+@media(min-width:600px){body{display:grid;place-items:center;min-height:100vh;padding:24px}
+#shell{width:390px;max-width:none;height:min(844px,calc(100vh - 48px));min-height:0;border:10px solid #0b1220;border-radius:46px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(16,24,40,.28)}
+.status{display:flex;justify-content:space-between;padding:10px 28px 0;font-size:14px;font-weight:700;flex:none}
+#app{flex:1;min-height:0;overflow-y:auto;padding-bottom:90px}
+.nav{position:absolute!important;bottom:10px!important}}
+h1{font-size:24px;line-height:1.2;margin:8px 0 4px}h2{font-size:16px;margin:18px 0 8px}p{margin:0}
+.sub{color:var(--muted);font-size:14px}.sm{font-size:14px;color:var(--muted)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:block;width:100%;min-height:48px;border-radius:10px;border:2px solid var(--blue);background:var(--blue);color:#fff;font-weight:700;margin-top:10px}
+.btn:active{background:var(--blue-d);transform:scale(.98)}
+.btn.o{background:var(--card);color:var(--blue)}.btn.o:active{background:var(--tint)}
+.btn.r{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.5}
+.link{background:none;border:0;color:var(--blue);font-weight:600;min-height:44px;padding:0 4px;text-align:left}
+.link.red{color:var(--red)}
+.field{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.chip[aria-pressed=true],.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tag{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:15px;background:var(--tint);font-size:14px;font-weight:600;color:var(--blue)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;text-align:left;width:100%;box-shadow:0 2px 10px rgba(16,24,40,.08)}
+.ill{background:var(--tint);border-radius:10px;display:grid;place-items:center;height:92px}
+.ill svg{height:64px}
+.price{font-weight:700;font-size:18px;color:var(--blue)}
+.row{display:flex;gap:12px;align-items:center}.row>*{min-width:0}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cat{min-height:72px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.cat b{display:grid;place-items:center;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;background:var(--tint);color:var(--blue)}
+.nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(390px,calc(100% - 24px));display:flex;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px;box-shadow:0 6px 20px rgba(16,24,40,.14)}
+.nav svg{display:block;margin:0 auto 2px}
+.nav button{flex:1;min-height:56px;background:none;border:0;border-radius:12px;font-size:14px;color:var(--muted)}
+.nav button[aria-current=page]{color:var(--blue);font-weight:700;background:var(--tint)}
+.alert{border-radius:10px;padding:14px;margin-top:16px}
+.alert.e{background:var(--red-bg);border:2px solid var(--red);color:var(--red)}
+.circle{width:140px;height:140px;border-radius:50%;background:var(--tint);display:grid;place-items:center;margin:60px auto 24px;font-size:52px;font-weight:700;color:var(--blue)}
+.circle.g{background:var(--green-bg);color:var(--green)}
+.center{text-align:center}
+.spin{width:96px;height:96px;border:3px solid var(--blue);border-radius:50%;animation:sp 1.2s linear infinite;position:relative}
+.spin::after{content:"";position:absolute;top:-9px;left:40px;width:14px;height:14px;border-radius:50%;background:#f5b301}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+.bub{max-width:80%;padding:10px 12px;border-radius:12px;margin:10px 0;background:var(--card);border:1px solid var(--line)}
+.bub.me{margin-left:auto;background:var(--blue);color:#fff;border-color:var(--blue)}
+.ctx{background:var(--tint);border-radius:10px;padding:12px;font-weight:600;margin:12px 0}
+.av{width:48px;height:48px;border-radius:50%;background:var(--tint);color:var(--blue);display:grid;place-items:center;font-weight:700;flex:none}
+.err{color:var(--red);font-size:14px;margin-top:6px;font-weight:600}
+.logo{width:50px;height:50px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+</style>
+</head>
+<body>
+<div id="shell"><div class="status" aria-hidden="true"><span>9:41</span><span style="display:flex;align-items:center;gap:6px"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M1 4.5a10 10 0 0 1 14 0M3.5 7.2a6.5 6.5 0 0 1 9 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="10" r="1.4" fill="currentColor"/></svg><svg width="27" height="12" viewBox="0 0 27 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="2" height="4" rx="1" fill="currentColor" opacity=".5"/></svg></span></div><div id="app"></div><div id="navh"></div></div>
+<script>
+const P=[
+{id:1,n:'Programming Textbook',c:'Books',k:'Used',d:'Good',p:10,i:'book',loc:'UKH campus'},
+{id:2,n:'Dell Laptop',c:'Electronics',k:'Used',d:'Very good',p:250,i:'laptop',loc:'UKH dorms'},
+{id:3,n:'Study Desk',c:'Furniture',k:'Used',d:'Good',p:30,i:'desk',loc:'UKH dorms'},
+{id:4,n:'Headphones',c:'Electronics',k:'New',d:'Boxed',p:15,i:'phones',loc:'UKH campus'},
+{id:5,n:'Calculus Textbook',c:'Books',k:'Used',d:'Fair',p:8,i:'book',loc:'UKH library'},
+{id:6,n:'Desk Lamp',c:'Furniture',k:'New',d:'Boxed',p:12,i:'desk',loc:'UKH dorms'},
+{id:7,n:'Backpack',c:'Other',k:'Used',d:'Good',p:20,i:'phones',loc:'UKH campus'}];
+const ICON={
+book:'<svg viewBox="0 0 60 70"><rect x="12" y="4" width="40" height="62" rx="3" fill="#2457e6"/><rect x="12" y="4" width="8" height="62" fill="#f5b301"/><text x="36" y="38" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">BOOK</text></svg>',
+laptop:'<svg viewBox="0 0 80 60"><rect x="14" y="6" width="52" height="34" rx="3" fill="#1f2a44"/><rect x="18" y="10" width="44" height="26" fill="#dfe8ff"/><rect x="6" y="43" width="68" height="6" rx="3" fill="#7d8aa8"/></svg>',
+desk:'<svg viewBox="0 0 80 60"><rect x="8" y="16" width="64" height="9" rx="2" fill="#9a5b2e"/><rect x="14" y="25" width="6" height="28" fill="#7a4521"/><rect x="60" y="25" width="6" height="28" fill="#7a4521"/></svg>',
+phones:'<svg viewBox="0 0 80 60"><path d="M22 34V28a18 18 0 0 1 36 0v6" fill="none" stroke="#2457e6" stroke-width="5"/><ellipse cx="22" cy="40" rx="8" ry="12" fill="#2457e6"/><ellipse cx="58" cy="40" rx="8" ry="12" fill="#2457e6"/></svg>'};
+const S={screen:'welcome',cat:'Books',min:'',max:'',cond:'Any',sort:'asc',res:[],prod:P[0],msgs:[{m:1,t:'Hello! Is this book still available?'},{m:0,t:'Hi! Yes, it is. Is it in good condition? I can send more photos.'}].map(x=>({me:x.m===0,t:x.t})).reverse().reverse(),draft:'',hint:'',reported:false,emailErr:''};
+S.msgs=[{me:false,t:'Hello! Is this book still available?'},{me:true,t:'Hi! Yes, it is. Is it in good condition?'},{me:false,t:'Yes, it is in good condition. I can send more photos.'}];
+const TITLES={welcome:'Welcome',home:'Home',search:'Search and filters',loading:'Searching',results:'Search results',empty:'No items found',detail:'Product details',seller:'Seller profile',chat:'Chat',error:'Message not sent',success:'Message sent',profile:'Profile'};
+const TAB={home:'home',search:'search',loading:'search',results:'search',empty:'search',chat:'chat',error:'chat',success:'chat',profile:'profile'};
+const $=s=>document.querySelector(s);
+const ic=d=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={home:ic('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>'),search:ic('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>'),chat:ic('<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.5A8 8 0 1 1 21 12z"/>'),profile:ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),Books:ic('<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-4a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h5z"/>'),Electronics:ic('<rect x="4" y="5" width="16" height="11" rx="1"/><path d="M2 20h20"/>'),Furniture:ic('<path d="M3 12V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3"/><path d="M2 12h20v5H2z"/><path d="M5 17v3M19 17v3"/>'),Other:ic('<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>')};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cond=p=>`${p.k} · ${p.d}`;
+function go(s){S.screen=s;S.hint='';render();window.scrollTo(0,0);$('#app').scrollTop=0}
+function back(label,to){return `<button class="link" data-go="${to}">‹ ${label}</button>`}
+function pcard(p){return `<button class="card" data-prod="${p.id}" aria-label="${esc(p.n)}, ${p.k}, $${p.p}"><div class="ill">${ICON[p.i]}</div><p style="font-weight:700;margin-top:8px">${p.n}</p><p class="sm">${cond(p)}</p><p class="price">$${p.p}</p></button>`}
+function runSearch(){
+  let r=P.filter(p=>(!S.cat||p.c===S.cat)&&(S.cond==='Any'||p.k===S.cond)&&(S.min===''||p.p>=+S.min)&&(S.max===''||p.p<=+S.max));
+  r.sort((a,b)=>S.sort==='asc'?a.p-b.p:b.p-a.p);S.res=r;go('loading');
+  setTimeout(()=>{if(S.screen==='loading')go(S.res.length?'results':'empty')},1800)}
+function sendMsg(t){S.msgs.push({me:true,t});S.draft='';go('success')}
+const V={
+welcome:()=>`<div class="logo" aria-hidden="true">SM</div><h1 style="font-size:28px;margin-top:20px">Student Marketplace</h1><p class="sub">Buy, sell and exchange second-hand items with other university students.</p>
+<div class="row" style="justify-content:space-around;background:var(--tint);border-radius:12px;margin:18px 0;padding:10px">${['book','laptop','phones'].map(i=>`<div style="width:70px">${ICON[i]}</div>`).join('')}</div>
+<label for="em">University email</label><input id="em" class="field" type="email" autocomplete="email" placeholder="student@ukh.edu.krd">
+${S.emailErr?`<p class="err" role="alert">⚠ ${S.emailErr}</p>`:''}
+<label for="pw">Password</label><input id="pw" class="field" type="password" autocomplete="current-password" placeholder="Enter your password">
+<button class="btn" data-act="login">Get started</button><p class="center" style="margin-top:8px"><button class="link" data-act="login">Already have an account? Log in</button></p>
+<p class="sm center" style="margin-top:18px">A marketplace made for the UKH student community.</p>`,
+home:()=>`<h1>Good morning, Student!</h1><p class="sub">Find great deals from students on campus.</p>
+<button class="field" style="margin-top:14px;text-align:left;color:var(--blue);border-color:var(--blue);font-weight:600" data-go="search">⌕ Search books, laptops, furniture…</button>
+<h2>Categories</h2><div class="cats">${['Books','Electronics','Furniture','Other'].map(n=>`<button class="cat" data-cat="${n}"><b>${IC[n]}</b>${n}</button>`).join('')}</div>
+<h2>Popular near you</h2><div class="grid">${P.slice(0,4).map(pcard).join('')}</div>`,
+search:()=>`<h1>Search &amp; filters</h1><p class="sub">Find exactly what you need.</p>
+<label>Category</label><div class="chips">${['Books','Electronics','Furniture','Other'].map(c=>`<button class="chip" aria-pressed="${S.cat===c}" data-setcat="${c}">${c}</button>`).join('')}</div>
+<label>Price range</label><div class="row"><input class="field" inputmode="numeric" placeholder="Min. price" aria-label="Minimum price" id="mn" value="${esc(S.min)}"><input class="field" inputmode="numeric" placeholder="Max. price" aria-label="Maximum price" id="mx" value="${esc(S.max)}"></div>
+<label>Condition</label><div class="chips">${['Any','New','Used'].map(c=>`<button class="chip" aria-pressed="${S.cond===c}" data-cond="${c}">${c}</button>`).join('')}</div>
+<label for="so">Sort by</label><select id="so" class="field"><option value="asc"${S.sort==='asc'?' selected':''}>Price: low to high</option><option value="desc"${S.sort==='desc'?' selected':''}>Price: high to low</option></select>
+<button class="btn" data-act="show">Show results</button><button class="btn o" data-act="preview">Preview no-results state</button>`,
+loading:()=>`<h1>Search results</h1><p class="sub">Finding listings from students.</p><div style="display:grid;place-items:center;height:190px;margin-top:50px"><div class="spin" role="status" aria-label="Loading"></div></div><h2 class="center" style="font-size:20px">Finding the best matches</h2><p class="sm center">We’re searching student listings for products that match your filters.</p><p class="center" style="margin-top:14px;color:var(--blue);font-weight:600">This should only take a moment.</p>`,
+results:()=>`<h1>${S.res.length} listing${S.res.length===1?'':'s'} found</h1><p class="sub">Results for your selected filters.</p>
+<div class="chips" style="margin:12px 0">${[S.cat,S.cond!=='Any'&&S.cond,S.sort==='asc'&&'Low price'].filter(Boolean).map(c=>`<span class="tag">${c}</span>`).join('')}</div>
+${S.res.map(p=>`<button class="card row" style="margin-bottom:12px" data-prod="${p.id}" aria-label="${esc(p.n)}, $${p.p}"><div class="ill" style="width:100px;height:100px;flex:none"><div style="width:60px">${ICON[p.i]}</div></div><div><p style="font-weight:700">${p.n}</p><p class="sm">${cond(p)}</p><p class="sm">${p.loc} seller</p><p class="price">$${p.p}</p></div></button>`).join('')}`,
+empty:()=>`<h1>Search results</h1><div class="circle" aria-hidden="true">?</div><h2 class="center" style="font-size:20px">No items found</h2><p class="sm center">Try changing your filters or widening your price range.</p><button class="btn" data-act="clear">Clear filters</button><button class="btn o" data-go="home">Browse all products</button>`,
+detail:()=>{const p=S.prod;return `${back('Back to results','results')}<div class="ill" style="height:200px;margin-top:8px"><div style="width:120px">${ICON[p.i]}</div></div><h1 style="margin-top:14px">${p.n}</h1><p class="price" style="font-size:22px">$${p.p}</p><div class="chips" style="margin-top:8px"><span class="tag">${p.k}</span><span class="tag">${p.d} condition</span></div>
+<h2>Description</h2><p class="sm">University ${p.n.toLowerCase()} in ${p.d.toLowerCase()} condition. Useful for students at UKH.</p>
+<div class="card row" style="margin-top:14px"><div class="av">SA</div><div><p style="font-weight:700">Sara Ahmed</p><p class="sm"><span style="color:var(--star)">★★★★★</span> 4.8 · 12 ratings</p></div></div>
+<button class="btn o" data-go="seller">View seller profile</button><button class="btn" data-go="chat">Message seller</button>`},
+seller:()=>`${back('Back to product','detail')}<div class="av" style="width:110px;height:110px;font-size:30px;margin:6px auto 10px">SA</div><h1 class="center">Sara Ahmed</h1><p class="sm center">University of Kurdistan Hewlêr student</p>
+<div class="card row" style="margin-top:14px;justify-content:space-between"><b style="font-size:24px">4.8 / 5</b><span style="color:var(--star);font-size:20px" aria-label="5 stars">★★★★★</span></div><p class="sm" style="margin-top:4px">12 student ratings</p>
+<h2>Recent reviews</h2>${[['Friendly seller','Quick response and very helpful.'],['Item as described','The product was in excellent condition.']].map(([a,b])=>`<div class="card" style="margin-bottom:10px"><p><span style="color:var(--star)">★★★★★</span> <b>${a}</b></p><p class="sm">${b}</p></div>`).join('')}
+<button class="btn" data-go="chat">Message seller</button><p class="center">${S.reported?'<span class="err" style="color:var(--green)" role="status">✓ Report sent. Thank you.</span>':'<button class="link red" data-act="report">Report this user</button>'}</p>`,
+chat:()=>`<div class="row">${back('','detail').replace('‹ ','‹')}<div><p style="font-weight:700;font-size:17px">Sara Ahmed</p><p class="sm" style="color:var(--green)">Online</p></div></div>
+<div class="ctx">${S.prod.n} · $${S.prod.p}</div>${S.msgs.map(m=>`<div class="bub${m.me?' me':''}">${esc(m.t)}</div>`).join('')}
+<p class="sm" style="margin:16px 0">Keep conversations respectful and report suspicious users.</p>
+<div class="row"><input id="msg" class="field" placeholder="Write a message…" aria-label="Message" value="${esc(S.draft)}"><button class="btn" style="width:90px;margin:0" data-act="send">Send</button></div>
+${S.hint?`<p class="err" role="alert">⚠ ${S.hint}</p>`:''}<button class="btn o" data-act="fail">Preview failed-send state</button>`,
+error:()=>`${back('Back to chat','chat')}<h2 style="margin-top:6px">Sara Ahmed</h2><p class="sm">${S.prod.n} · $${S.prod.p}</p>
+<div class="alert e" role="alert"><b>✖ Message not sent</b><p style="margin-top:4px">Check your connection and try again. Your message has not been delivered.</p></div>
+<label>Your message</label><div class="card" style="border:2px solid var(--red)">${esc(S.draft||'Hello, is this textbook available?')}</div>
+<button class="btn" style="background:var(--red);border-color:var(--red);color:#fff" data-act="retry">Try again</button><button class="btn o" data-go="chat">Return to conversation</button><p class="sm center" style="margin-top:14px">Your draft is still here. You can retry safely.</p>`,
+success:()=>`<div class="circle g" aria-hidden="true">✓</div><h1 class="center">Message sent!</h1><p class="sm center">Your message has been delivered to Sara. You can continue the conversation whenever you’re ready.</p>
+<div class="card" style="margin-top:18px"><b>Conversation started</b><p class="sm">Sara Ahmed · ${S.prod.n}</p></div><button class="btn" data-go="chat">Back to chat</button><button class="btn o" data-go="seller">View seller profile</button>`,
+profile:()=>`<h1>Profile</h1><p class="sub">student@ukh.edu.krd</p><button class="btn o" style="margin-top:20px" data-go="welcome">Log out</button>`
+};
+function render(){
+  const t=TAB[S.screen];
+  $('#app').innerHTML=V[S.screen]();
+  $('#navh').innerHTML=t?`<nav class="nav" aria-label="Main">${[['home','Home'],['search','Search'],['chat','Chats'],['profile','Profile']].map(([k,l])=>`<button data-tab="${k}"${k===t?' aria-current="page"':''}>${IC[k]}<span>${l}</span></button>`).join('')}</nav>`:'';
+  document.title=TITLES[S.screen]+' · Student Marketplace';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(S.screen==='search'){S.min=$('#mn').value.replace(/\D/g,'');S.max=$('#mx').value.replace(/\D/g,'');S.sort=$('#so').value}
+  if(S.screen==='chat'&&$('#msg'))S.draft=$('#msg').value;
+  if(d.go)return go(d.go);
+  if(d.tab)return go(d.tab==='chat'?'chat':d.tab);
+  if(d.prod){S.prod=P.find(p=>p.id==d.prod);return go('detail')}
+  if(d.cat){S.cat=d.cat;return go('search')}
+  if(d.setcat){S.cat=S.cat===d.setcat?null:d.setcat;return render()}
+  if(d.cond){S.cond=d.cond;return render()}
+  switch(d.act){
+    case'login':{const v=$('#em').value.trim();if(v&&!/^\S+@\S+\.\S+$/.test(v)){S.emailErr='Enter a valid email, like student@ukh.edu.krd';return render()}S.emailErr='';return go('home')}
+    case'show':return runSearch();
+    case'preview':S.res=[];return go('empty');
+    case'clear':S.cat=null;S.cond='Any';S.min='';S.max='';return go('search');
+    case'report':S.reported=true;return render();
+    case'send':{const t=S.draft.trim();if(!t){S.hint='Type a message first.';return render()}return sendMsg(t)}
+    case'fail':return go('error');
+    case'retry':return sendMsg(S.draft.trim()||'Hello, is this textbook available?');
+  }
+});
+render();
+</script>
+</body>
+</html>
